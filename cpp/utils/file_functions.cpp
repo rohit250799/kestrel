@@ -48,4 +48,12 @@ uint16_t decode_big_endian_message_length(const uint8_t* ptr) {
     return (static_cast<uint16_t>(ptr[0]) << 8 | static_cast<uint16_t>(ptr[1]));
 }
 
+void print_map(std::string_view comment, const std::map<uint64_t, uint16_t>& universe_map) {
+    std::cout << comment << " \n";
+    for (const auto& [key, value] : universe_map)
+        std::cout << '[' << key << "] = " << value << "; ";
+    std::cout << " \n";
+    return;
+}
+
 } // namespace kestrel::io
