@@ -11,6 +11,7 @@
 #include <fstream>
 #include <ios>
 #include <string>
+#include <sys/mman.h>
 #include <sys/types.h>
 #include <iostream>
 #include <unistd.h>
@@ -74,7 +75,9 @@ ITCH_Filter::ITCH_Filter() {
     SRH_messages_count = {0};
 }
 
-std::uint64_t ITCH_Filter::decode_stock_value(const uint8_t& forteenth_byte_mapped_file, const uint8_t& fifteenth_byte_mapped_file, const uint8_t& sixteenth_byte_mapped_file, const uint8_t seventeenth_byte_mapped_file, const uint8_t& eighteenth_byte_mapped_file, const uint8_t& nineteenth_byte_mapped_file, const uint8_t& twentieth_byte_mapped_file, const uint8_t& twentyfirst_byte_mapped_file) {
+std::uint64_t ITCH_Filter::decode_stock_value(const uint8_t& forteenth_byte_mapped_file, const uint8_t& fifteenth_byte_mapped_file, 
+    const uint8_t& sixteenth_byte_mapped_file, const uint8_t seventeenth_byte_mapped_file, const uint8_t& eighteenth_byte_mapped_file, 
+    const uint8_t& nineteenth_byte_mapped_file, const uint8_t& twentieth_byte_mapped_file, const uint8_t& twentyfirst_byte_mapped_file) {
     
     std::uint8_t stock_temp_buffer[8] = {
         static_cast<uint8_t>(forteenth_byte_mapped_file),
@@ -187,7 +190,8 @@ void ITCH_Filter::parse_mmap_unfiltered_binary_file() {
             auto twentieth_byte_mapped_file = mapped_unfiltered_file[second_byte_mapped_file_index+18];
             auto twentyfirst_byte_mapped_file = mapped_unfiltered_file[second_byte_mapped_file_index+19];
 
-            uint64_t decoded_stock_value = decode_stock_value(forteenth_byte_mapped_file, fifteenth_byte_mapped_file, sixteenth_byte_mapped_file, seventeenth_byte_mapped_file, eighteenth_byte_mapped_file, nineteenth_byte_mapped_file, twentieth_byte_mapped_file, twentyfirst_byte_mapped_file);
+            uint64_t decoded_stock_value = decode_stock_value(forteenth_byte_mapped_file, fifteenth_byte_mapped_file, sixteenth_byte_mapped_file, 
+                seventeenth_byte_mapped_file, eighteenth_byte_mapped_file, nineteenth_byte_mapped_file, twentieth_byte_mapped_file, twentyfirst_byte_mapped_file);
             bool decoded_stock_existence_in_universe = check_decoded_stock_existence_in_universe(decoded_stock_value);
             if (decoded_stock_existence_in_universe) {
                 build_universe_to_locate_mapping(message_body_second_byte, message_body_third_byte, decoded_stock_value);
@@ -258,9 +262,12 @@ bool ITCH_Filter::check_if_only_SRH_messages_in_filtered_file() {
 }
 
 ITCH_Filter::~ITCH_Filter() {
+    // unmapping file and related stuff left, currently memory leaking
+    int unmapping_result {munmap(mapped_unfiltered_file, unfiltered_binary_file_size)};
+    assert(unmapping_result == 0 && "Memory unmap not succcesful.. \n");
     close(filtered_file_descriptor);
     close(unfiltered_file_descriptor);
-    // unmapping file and related stuff left, currently memory leaking
+    
 }
 
 }
