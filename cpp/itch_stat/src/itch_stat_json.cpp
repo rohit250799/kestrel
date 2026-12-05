@@ -24,6 +24,18 @@ uint64_t decode_big_endian_message_timestamp(const uint8_t* ptr) {
 
 Itch_Stat_JSON::Itch_Stat_JSON() {
     fd = {kestrel::io::open_binary_file_and_get_descriptor(unfiltered_binary_file_path)};
+    assert(fd != -1);
+    try {
+        mapped_unfiltered_file = kestrel::io::mmap_extracted_binary_file(fd);
+        unfiltered_binary_file_size = kestrel::io::get_binary_file_size(fd);
+    } catch (const kestrel::io::Error_codes& e) {
+        if (int(e) == 3) {
+            close(fd);
+            std::cerr << "Cannot mmap file \n";
+            return;
+        }
+    }
+    assert(unfiltered_binary_file_size >= sizeof(stock_directory_message)); // to be fixed
     acceptable_message_length = {12, 39, 25, 20, 26, 35, 12, 28, 21, 32, 40, 31, 36, 23, 19, 44, 19, 50, 20, 48};
     total_anomalies_count = {0};
     total_messages = {0};
@@ -104,22 +116,6 @@ std::string Itch_Stat_JSON::convert_to_JSON(const Raw_data_for_json& raw_data) c
 }
 
 void Itch_Stat_JSON::parse_mmap_binary_file(int fd) {
-    assert(fd != -1);
-    char* mapped_file;
-    off_t binary_file_size;
-
-    try {
-        mapped_file = kestrel::io::mmap_extracted_binary_file(fd);
-        binary_file_size = kestrel::io::get_binary_file_size(fd);
-    } catch (const kestrel::io::Error_codes& e) {
-        if (int(e) == 3) {
-            close(fd);
-            std::cerr << "Cannot mmap file \n";
-            return;
-        }
-    }
-
-    assert(binary_file_size >= sizeof(stock_directory_message)); // to be fixed
 
     uint16_t message_length_value {0};
     uint64_t message_timestamp_value {0};
@@ -130,21 +126,21 @@ void Itch_Stat_JSON::parse_mmap_binary_file(int fd) {
     unsigned int operational_halt_message_count = get_operational_halt_message_type_count();
     std::array<uint16_t, 26>& acceptable_message_types_array = get_acceptable_message_types_array();
     unsigned long total_bytes = get_total_bytes_count();
-    auto first_byte_mapped_file = mapped_file[0];
-    auto second_byte_mapped_file = mapped_file[1];
+    auto first_byte_mapped_file = mapped_unfiltered_file[0];
+    auto second_byte_mapped_file = mapped_unfiltered_file[1];
 
-    auto eighth_byte_mapped_file = mapped_file[7];
-    auto ninth_byte_mapped_file = mapped_file[8];
-    auto tenth_byte_mapped_file = mapped_file[9];
-    auto eleventh_byte_mapped_file = mapped_file[10];
-    auto twelveth_byte_mapped_file = mapped_file[11];
-    auto thirteenth_byte_mapped_file = mapped_file[12];
+    auto eighth_byte_mapped_file = mapped_unfiltered_file[7];
+    auto ninth_byte_mapped_file = mapped_unfiltered_file[8];
+    auto tenth_byte_mapped_file = mapped_unfiltered_file[9];
+    auto eleventh_byte_mapped_file = mapped_unfiltered_file[10];
+    auto twelveth_byte_mapped_file = mapped_unfiltered_file[11];
+    auto thirteenth_byte_mapped_file = mapped_unfiltered_file[12];
 
-    for(std::size_t i = 0; i < binary_file_size; ) {
+    for(std::size_t i = 0; i < unfiltered_binary_file_size; ) {
         size_t first_byte_mapped_file_index = i + message_length_value;
         size_t second_byte_mapped_file_index = i + message_length_value + 1;
-        first_byte_mapped_file = mapped_file[first_byte_mapped_file_index];
-        second_byte_mapped_file = mapped_file[second_byte_mapped_file_index];
+        first_byte_mapped_file = mapped_unfiltered_file[first_byte_mapped_file_index];
+        second_byte_mapped_file = mapped_unfiltered_file[second_byte_mapped_file_index];
 
         std::uint8_t temp_buffer[2] = {
             static_cast<uint8_t>(first_byte_mapped_file),
@@ -182,7 +178,7 @@ void Itch_Stat_JSON::parse_mmap_binary_file(int fd) {
             continue;
         }
         // valid length, so now check which message type based on the first character (first byte of every message body)
-        auto message_body_first_byte = mapped_file[second_byte_mapped_file_index + 1];
+        auto message_body_first_byte = mapped_unfiltered_file[second_byte_mapped_file_index + 1];
         if (message_body_first_byte == 'h') {
             operational_halt_message_count += 1;
             total_messages_count += 1;
@@ -212,10 +208,8 @@ void Itch_Stat_JSON::parse_mmap_binary_file(int fd) {
 }
 
 Itch_Stat_JSON::~Itch_Stat_JSON() {
-    char* addr = kestrel::io::mmap_extracted_binary_file(fd);
-    off_t binary_file_size {kestrel::io::get_binary_file_size(fd)};
-    int unmapping_result {munmap(addr, binary_file_size)};
-    assert(unmapping_result == 0 && "Assertion failed: Memory unmap not succcesful \n");
+    int unmapping_result {munmap(mapped_unfiltered_file, unfiltered_binary_file_size)};
+    assert(unmapping_result == 0 && "Memory unmap not succcesful.. \n");
     close(fd);
 }
 
