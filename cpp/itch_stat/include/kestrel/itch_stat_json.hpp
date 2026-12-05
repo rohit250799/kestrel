@@ -319,6 +319,8 @@ class Itch_Stat_JSON {
     std::array<uint8_t, 6> first_timestamp {};
     std::array<uint8_t, 6> last_timestamp {};
     unsigned long total_bytes;
+    off_t unfiltered_binary_file_size;
+    char* mapped_unfiltered_file;
     unsigned int total_anomalies_count;
     unsigned int total_messages;
     unsigned int operational_halt_message_count;
