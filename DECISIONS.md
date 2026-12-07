@@ -31,4 +31,13 @@ involve a **complete comparison into every single character present taking the t
 
 The pointer arithmetic involved in the parsing of the mapped unfiltered binary file works perfectly right now
 
-**Unmapping the mapped unfiltered file using the munmap system call is remaining** to be implemented. Currently, there is still memory leaking. 
+**Unmapping the mapped unfiltered file using the munmap system call is remaining** to be implemented. Currently, there is still memory leaking (fixed - now munmap syscall is added to the class destructor)
+
+While parsing the unfiltered binary file for relevant data and writing it to the filtered one, the write operation was enclosed in a loop which caused the writes to be repeated continuously and corrupted the data
+inside the filtered file. Removed the loop entirely inside the write function and the writes are no longer repeated now. 
+The as_bytes() helper was unnecessary while writing since message_start was already in raw byte format (represented in char*) and the function had a bug which prevented it from compiling non-char types (c++ doesn't allow
+static_cast to convert between unrelated pointer types like uint16_t* to char*)
+
+Why message_start was already in raw byte format:
+in C++, char = 1 byte and is the standard type used to represent raw memory / bytes. When we open a file in binary mode and pass message_start(char*) to ofs.write(), c++ writes the exact raw bytes from memory directly to the disk
+without any text formatting or translation. Calling as_bytes() on the char turned a char back to a char*  

@@ -47,9 +47,17 @@ my_internal_notes.md
 
 #large itch binary file
 12302019.NASDAQ_ITCH50
+12302019.NASDAQ_ITCH50_filtered.bin
 
 #build directory and other unnecessary things after Cmake migtation successful
 build/
 
 #breakpoints
 bp.txt
+
+#unrelated deps library components
+deps.dot
+deps.dot.itch_filter_library
+deps.dot.itch_filter_library.dependers
+deps.dot.itch_stat_library.dependers
+deps.dot.kestrel
