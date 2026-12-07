@@ -2,9 +2,12 @@
 #include "kestrel/itch_filter.hpp"
 #include "kestrel/file_functions.hpp"
 #include <cerrno>
+#include <cstdint>
 #include <iostream>
 #include <cassert>
+#include <map>
 #include <string>
+#include <string_view>
 
 int main(int argc, char* argv[]) {
     if (argc < 2) {
@@ -20,20 +23,12 @@ int main(int argc, char* argv[]) {
         return 0;
     }
     if (command == "itch_filter") {
-        int filtered_fd {-1};
-        try {
-            filtered_fd = {kestrel::io::open_binary_file_and_get_descriptor("/media/coding/Quant_projects/kestrel/12302019.NASDAQ_ITCH50")};
-        } catch(...) {
-            std::cerr << "Error getting the unfiltered file descriptor" << errno << " \n";
-            return 1;
-        }
         kestrel::itch_filter::ITCH_Filter my_itch_filter;
         my_itch_filter.parse_mmap_unfiltered_binary_file();
+        kestrel::io::print_map("Universe stock locate: ", my_itch_filter.get_universe_stock_locate_map());
+        kestrel::io::print_only_valid_elements_array(my_itch_filter.get_valid_stock_locate_codes_array());
         auto filtering_result = my_itch_filter.check_if_only_SRH_messages_in_filtered_file();
-        if (!filtering_result) {
-            std::cout << "Check failed: Other messages also present \n";
-            return 1;
-        }
+        assert(filtering_result && "Only SRH messages present in the filtered file \n");
         std::cout << "All checks passed: only allowed types exist \n";
         return 0;
     }
