@@ -18,6 +18,7 @@ off_t get_binary_file_size(int fd);
 char* mmap_extracted_binary_file(int fd);
 uint16_t decode_big_endian_message_length(const uint8_t* ptr);
 void print_map(std::string_view comment, const std::map<uint64_t, uint16_t>& universe_map);
+void print_only_valid_elements_array(const std::array<uint8_t, 65536>& stock_locate_codes_array);
 
 constexpr std::array<char, 8> make_padded_symbols_for_map_universe(std::string_view sv) {
     std::array<char, 8> arr{' ', ' ', ' ', ' ', ' ', ' ', ' ', ' '};
@@ -74,5 +75,48 @@ T read_big_endian(const uint8_t* buffer, std::size_t offset) {
         value = byteswap(value);
     return value;
 }
+
+enum class ValidMsgType : uint8_t {
+    System_Event_Message = 1,
+    Stock_Directory_Message = 2,
+    Stock_Trading_Action_Message = 3,
+    Reg_SHO_Restriction_Message = 4,
+    Market_Participant_Position_Message = 5,
+    MWCB_Decline_Level_Message = 6,
+    MWCB_Status_Message = 7,
+    IPO_Quoting_Period_update_Message = 8,
+    LULD_Action_Collar_Message = 9,
+    Operation_halt_Message = 10,
+    Add_Order_No_MPID_Attribution_Message = 11,
+    Add_Order_with_MPID_Attribution_Message = 12,
+    Add_Order_Order_Executed_Message = 13,
+    Add_Order_Order_Executed_with_Price_Message = 14,
+    Order_Cancel_Message = 15,
+    Order_Delete_Message = 16,
+    Order_Replace_Message = 17,
+    Trade_Message = 18,
+    Cross_Trade_Message = 19,
+    Broken_Trade_Message = 20,
+    NOII_Message = 21,
+    Retail_Interest_Message = 22,
+    Direct_Listing_with_Capital_Raise_Message = 23
+};
+
+constexpr std::size_t MAX_MSG_LEN = 50;
+
+constexpr std::array<bool, MAX_MSG_LEN+1> createValidLengthTable() {
+    std::array<bool, MAX_MSG_LEN+1> table{};
+    constexpr std::size_t validLengths[] = {
+        12, 39, 25, 26, 28, 21, 31, 36, 23, 35, 44, 40, 19, 50, 20, 48
+    };
+    
+    for (std::size_t len : validLengths) {
+        if (len <=MAX_MSG_LEN) 
+            table[len] = true;
+    }
+    return table;
+}
+
+bool message_is_valid_length(uint16_t msg_length_value);
 
 }

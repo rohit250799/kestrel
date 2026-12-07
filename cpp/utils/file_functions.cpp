@@ -1,5 +1,7 @@
 #include <cassert>
 #include <cerrno>
+#include <cstddef>
+#include <cstdint>
 #include <fcntl.h>
 #include <iostream>
 #include <sys/types.h>
@@ -55,5 +57,19 @@ void print_map(std::string_view comment, const std::map<uint64_t, uint16_t>& uni
     std::cout << " \n";
     return;
 }
+
+void print_only_valid_elements_array(const std::array<uint8_t, 65536>& stock_locate_codes_array) {
+    for (size_t i = 0; i < 65536; ++i) {
+        if (stock_locate_codes_array[i] != 0XFF)
+            std::cout << " index: " << i << " \n";
+    }
+    return;
+}
+
+bool message_is_valid_length(uint16_t msg_length_value) {
+    static constexpr auto validTable = createValidLengthTable();
+    return msg_length_value <= MAX_MSG_LEN && validTable[msg_length_value];
+}
+
 
 } // namespace kestrel::io
