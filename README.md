@@ -1,4 +1,16 @@
-Commands that can be currently used to check things out:
+**When is this project needed:**
+Suppose the equities research group runs signal studies on NASDAQ order-level data. They parse ITCH with an ad-hoc Python script that takes hours per day-file. It silently drops message types it does not
+understand, and produces quote tables nobody can reproduce bit-for-bit. So, when 2 studies disagree on the same symbol-day and nobody can say which was correct - it represents a catastrophic failure. This is 
+an attempt to fix such a problem.
+
+**What it does on completion:**
+- A C++ engine that reconstructs the full NASDAQ order book from the raw ITCH 5.0 file, fast, with a reproducible state digest so any 2 runs can be compared in one line
+- The same engine running as a network feed handler: consuming MoldUDP64 over UDP Multicast from a replay process, detecting sequence gaps, recovering them, and ending in the identical book state as the file path
+- A kdb+ capture stack (tickerplant -> RDB -> date-partitioned HDB) holding quotes and trades for a 20-symbol universe, with analytics queries the researchers can call directly
+- An independent Python reference that proves the C++ engine correct, plus a short microstructure report showing understanding of the data
+
+
+**Commands that can be currently used to check things out:**
 - just clean
 - just build release
 - just run release itch_stat
@@ -16,6 +28,8 @@ Enter the debugger shell and use the command - source bp.txt to load the breakpo
 
 - Once inside the gdb shell, you can run the program using: **run itch_stat** or **run itch_filter** commands
 
+- To produce a machine fingerprint, navigate to the root directory and check if the file **produce_machine_fingerprint.sh** in bench/ has executable permission. If not, grant it using **chmod +x {filename}**
+- Once permission is granted, run it from the terminal using the command: **bench/produce_machine_fingerprint.sh**
 
 How the ITCH stat results are shown in JSON format (with each message type frequency displayed as values)
 ![Itch Stat Json display](screenshots/itch_stat_json.png)
