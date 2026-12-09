@@ -1,0 +1,26 @@
+Date & Time:          2026-12-09 17:21:27 IST
+Hostname:             rohit007-HP-Pavilion-Gaming-Laptop-15-ec2xxx
+CPU:                  AMD Ryzen 5 5600H with Radeon Graphics
+GCC:                  gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+Kernel:               7.0.0-48-generic
+Power:                balanced
+Commit Hash:          fe9d56e
+Memory available:  total used free shared buff/cache available Mem: 6.6Gi 3.7Gi 273Mi 87Mi 2.8Gi 2.9Gi Swap: 2.0Gi 396Ki 2.0Gi
+
+--- Perf Stats ---
+
+ Performance counter stats for '/media/coding/Quant_projects/kestrel/build/debug/kestrel itch_filter':
+
+            64,016      minor-faults                                                          
+                 4      syscalls:sys_enter_read                                               
+                 2      syscalls:sys_enter_write                                              
+                23      syscalls:sys_enter_mmap                                               
+
+      10.590243202 seconds time elapsed
+
+       6.093490000 seconds user
+       4.363363000 seconds sys
+
+
+Mode run:  itch_filter
+Preset used:  debug

@@ -1,7 +1,0 @@
-Date & Time:  2026-12-07 11:58:37 IST
-Hostname:     rohit007-HP-Pavilion-Gaming-Laptop-15-ec2xxx
-CPU:          AMD Ryzen 5 5600H with Radeon Graphics
-GCC:          gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
-Kernel:       7.0.0-43-generic
-Power:        balanced
-Commit Hash:  59881b1
