@@ -41,3 +41,8 @@ static_cast to convert between unrelated pointer types like uint16_t* to char*)
 Why message_start was already in raw byte format:
 in C++, char = 1 byte and is the standard type used to represent raw memory / bytes. When we open a file in binary mode and pass message_start(char*) to ofs.write(), c++ writes the exact raw bytes from memory directly to the disk
 without any text formatting or translation. Calling as_bytes() on the char turned a char back to a char*  
+
+To ensure your process's RssAnon (Resident Set Size for anonymous memory, such as heap and stack allocations) in /proc/self/status stays ≤ 2 GiB (2,097,152 kB) at exit, we can use:
+systemd-run --user --scope -p MemoryMax=2G -p MemorySwapMax=0 ./your_program command from the terminal
+
+REQ-08 and 09 are not entirely done at this moment
