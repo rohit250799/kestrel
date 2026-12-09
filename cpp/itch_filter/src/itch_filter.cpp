@@ -220,7 +220,7 @@ void ITCH_Filter::parse_mmap_unfiltered_binary_file() {
                 continue;
             }
 
-            if (check_if_stock_locate_maps_to_universe(stock_locate_value)) { // check if the stock locate is present among the values or if the stock key (something wrong in this block causing excessive writes)
+            if (check_if_stock_locate_maps_to_universe(stock_locate_value)) {
                 try {
                     write_message_to_filtered_binary_file(&mapped_unfiltered_file[i], message_length_value, ofs);
                 } catch(kestrel::io::Error_codes& e) {
