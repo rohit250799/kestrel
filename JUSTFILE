@@ -10,6 +10,11 @@
 
 set shell := ["bash", "-uc"]
 
+# ---- run scripts -------------------------------------------------
+
+run_machine_fingerprint_script mode preset="release":
+    ./bench/produce_machine_fingerprint.sh {{mode}} {{preset}}    
+
 # ---- configure / build -------------------------------------------------
 
 configure preset="release":
