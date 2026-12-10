@@ -17,6 +17,10 @@ add_library(itch_filter_library cpp/itch_filter/src/itch_filter.cpp)
 target_include_directories(itch_filter_library PUBLIC cpp/itch_filter/include)
 target_link_libraries(itch_filter_library PRIVATE utils_library)
 
+add_library(itch_head_library cpp/itch_head/src/itch_head.cpp)
+target_include_directories(itch_head_library PUBLIC cpp/itch_head/include)
+target_link_libraries(itch_head_library PRIVATE utils_library)
+
 add_executable(kestrel cpp/src/main.cpp)
 target_link_libraries(kestrel
     PUBLIC
@@ -24,4 +28,5 @@ target_link_libraries(kestrel
     PRIVATE
         itch_stat_library
         itch_filter_library
+        itch_head_library
 )
