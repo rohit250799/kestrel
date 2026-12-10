@@ -13,7 +13,7 @@ set shell := ["bash", "-uc"]
 # ---- run scripts -------------------------------------------------
 
 run_machine_fingerprint_script mode preset="release":
-    ./bench/produce_machine_fingerprint.sh {{mode}} {{preset}}    
+    ./bench/produce_machine_fingerprint.sh {{mode}} {{preset}}
 
 # ---- configure / build -------------------------------------------------
 
@@ -43,6 +43,7 @@ format: (configure "debug")
 clean:
     rm -rf build
     rm 12302019.NASDAQ_ITCH50_filtered.bin
+    rm 12302019.NASDAQ_ITCH50_new_valid_itch_head.bin
 
 clean-preset preset:
     rm -rf build/{{preset}}
