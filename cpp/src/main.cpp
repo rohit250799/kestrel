@@ -1,6 +1,7 @@
 #include "kestrel/itch_stat_json.hpp"
 #include "kestrel/itch_filter.hpp"
 #include "kestrel/file_functions.hpp"
+#include "kestrel/itch_head.hpp"
 #include <cerrno>
 #include <cstdint>
 #include <iostream>
@@ -31,6 +32,29 @@ int main(int argc, char* argv[]) {
         assert(filtering_result && "Only SRH messages present in the filtered file \n");
         std::cout << "All checks passed: only allowed types exist \n";
         return 0;
+    }
+    if (command == "itch_head") {
+        std::string form_selection = argv[2];
+        auto num = std::atoi(argv[3]);
+        std::cout << "Form selected is: " << form_selection << " \n";
+        std::cout << "N is: " << num << " \n";
+
+        if (form_selection == "--msgs") {
+            std::cout << "Copying messages into the new file \n";
+            kestrel::itch_head::ITCH_Head my_itch_head(false, num);
+            my_itch_head.parse_input_file();
+            return 0;
+        }
+        else if(form_selection == "--bytes") {
+            std::cout << "Copying bytes into the new file \n";
+            kestrel::itch_head::ITCH_Head my_itch_head(true, num);
+            my_itch_head.parse_input_file();
+            return 0;
+        }
+        else {
+            std::cerr << "Invalid command entered.. \n";
+            return 1;
+        }
     }
     else {
         std::cerr << "Invalid command entered.. \n";
