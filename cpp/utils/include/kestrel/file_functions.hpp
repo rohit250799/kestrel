@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <fstream>
 #include <map>
 #include <string_view>
 #include <sys/types.h>
@@ -118,5 +119,5 @@ constexpr std::array<bool, MAX_MSG_LEN+1> createValidLengthTable() {
 }
 
 bool message_is_valid_length(uint16_t msg_length_value);
-
+bool write_message_to_new_file(char* message_start, uint16_t message_length, std::ofstream& s);
 }

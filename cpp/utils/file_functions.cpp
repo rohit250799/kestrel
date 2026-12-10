@@ -8,6 +8,7 @@
 #include <sys/stat.h>
 #include <sys/mman.h>
 #include <unistd.h>
+#include "include/kestrel/file_functions.hpp"
 #include "kestrel/Errorcode.h"
 #include "kestrel/file_functions.hpp"
 
@@ -71,5 +72,20 @@ bool message_is_valid_length(uint16_t msg_length_value) {
     return msg_length_value <= MAX_MSG_LEN && validTable[msg_length_value];
 }
 
+bool write_message_to_new_file(char *message_start, uint16_t message_length, std::ofstream &ofs) {
+    if (!ofs){
+        std::cerr << errno;
+        throw kestrel::io::Error_codes::IO_Error;
+        return false;
+    }
+    ofs.write(message_start, message_length);
+    
+    if (!ofs) {
+        std::cerr << "Stream error during write: " << std::strerror(errno) << " \n";
+        throw kestrel::io::Error_codes::IO_Error;
+        return false;
+    }
+    return true;
+}
 
 } // namespace kestrel::io
