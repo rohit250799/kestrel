@@ -25,7 +25,6 @@ use command  - break cpp/itch_stat/src/itch_stat_json.cpp:101
 
 - Load breakpoint from file bp.txt in gdb debugger:
 Enter the debugger shell and use the command - **source bp.txt** to load the breakpoints
-
 - Once inside the gdb shell, you can run the program using: **run itch_stat** or **run itch_filter** commands
 
 - To produce a machine fingerprint, navigate to the root directory and check if the file **produce_machine_fingerprint.sh** in bench/ has executable permission. If not, grant it using **chmod +x {filename}**
@@ -33,8 +32,8 @@ Enter the debugger shell and use the command - **source bp.txt** to load the bre
 - Run the machine fingerprint script from the root directory of the terminal using the command: **just run_machine_fingerprint_script itch_filter debug** 
 
 To try out ITCH Head, use the below commands:
-**just run debug itch_head --bytes 1000** - to write the first 1000 bytes from the input file to a new valid ITCH file. Replace 1000 with the number of top bytes you want to be written to new valid file
-**just run debug itch_head --msgs 210** - to write the first 210 messages from the input file to a new valid ITCH file. Replace 210 with the number of top messages you want to be written to new valid file
+- **just run debug itch_head --bytes 1000** - to write the first 1000 bytes from the input file to a new valid ITCH file. Replace 1000 with the number of top bytes you want to be written to new valid file
+- **just run debug itch_head --msgs 210** - to write the first 210 messages from the input file to a new valid ITCH file. Replace 210 with the number of top messages you want to be written to new valid file
 
 How it looks like after generation:
 ![Generated machine fingerprint](screenshots/generated_machine_fingerprint.png)
