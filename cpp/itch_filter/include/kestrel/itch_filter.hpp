@@ -53,4 +53,4 @@ class ITCH_Filter {
     uint8_t count {};
 };
 
-}
+} // kestrel::itch_filter

@@ -48,6 +48,7 @@ my_internal_notes.md
 #large itch binary file
 12302019.NASDAQ_ITCH50
 12302019.NASDAQ_ITCH50_filtered.bin
+12302019.NASDAQ_ITCH50_new_valid_itch_head.bin
 
 #build directory and other unnecessary things after Cmake migtation successful
 build/
