@@ -31,6 +31,14 @@ Enter the debugger shell and use the command - **source bp.txt** to load the bre
 - Once permission is granted, run it from the terminal using the command: **bench/produce_machine_fingerprint.sh**
 - Run the machine fingerprint script from the root directory of the terminal using the command: **just run_machine_fingerprint_script itch_filter debug** 
 
+To build and run the tests with GoogleTest, use the following commands from the terminal (maintain sequence from the root dir/):
+- just clean
+- cmake -S . -B build
+- cmake --build build
+- cd build && ctest
+
+![Running tests from GoogleTest](screenshots/run_unit_tests_with_google_test.png)
+
 To try out ITCH Head, use the below commands:
 - **just run debug itch_head --bytes 1000** - to write the first 1000 bytes from the input file to a new valid ITCH file. Replace 1000 with the number of top bytes you want to be written to new valid file
 - **just run debug itch_head --msgs 210** - to write the first 210 messages from the input file to a new valid ITCH file. Replace 210 with the number of top messages you want to be written to new valid file
