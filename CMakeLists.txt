@@ -2,6 +2,11 @@ cmake_minimum_required(VERSION 3.25...4.2.3)
 project(KestrelProject VERSION 0.1 LANGUAGES CXX)
 
 enable_testing()
+include(CTest)
+
+if(BUILD_TESTING)
+   find_package(GTest REQUIRED)
+endif()
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,3 +27,4 @@ target_link_libraries(kestrel
         itch_filter_library
         itch_head_library
 )
+

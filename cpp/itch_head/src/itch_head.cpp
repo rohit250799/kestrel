@@ -14,6 +14,10 @@
 
 namespace kestrel::itch_head {
 
+const std::filesystem::path& ITCH_Head::get_new_valid_file_path() {
+    return new_valid_file_path;
+}    
+    
 ITCH_Head::ITCH_Head(const bool flag, uint64_t iteration_end_value)
     : bytes_flag(flag),
     parsing_end_value(iteration_end_value)
@@ -37,7 +41,6 @@ bool ITCH_Head::check_new_valid_file_not_empty() {
         return true;
     }
     return false;
-    //std::cerr << "File does not exist.. \n";
 }
 
 void ITCH_Head::parse_input_file_by_messages(std::ofstream& ofs) {
