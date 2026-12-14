@@ -14,6 +14,7 @@ class ITCH_Head {
     void parse_input_file_by_bytes(std::ofstream& ofs);
     void parse_input_file();
     bool check_new_valid_file_not_empty();
+    const std::filesystem::path& get_new_valid_file_path();
     
     private:
     static inline const std::filesystem::path new_valid_file_path="/media/coding/Quant_projects/kestrel/12302019.NASDAQ_ITCH50_new_valid_itch_head.bin";
