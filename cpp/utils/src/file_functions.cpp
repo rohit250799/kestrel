@@ -14,7 +14,7 @@
 
 namespace kestrel::io {
 
-int open_binary_file_and_get_descriptor(const char* binary_file_path="/media/coding/Quant_projects/kestrel/12302019.NASDAQ_ITCH50") {
+int open_binary_file_and_get_descriptor(const char* binary_file_path) {
     int fd = open(binary_file_path, O_RDONLY);
     if (fd == -1) {
         throw kestrel::io::Error_codes::IO_Error;
