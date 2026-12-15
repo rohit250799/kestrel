@@ -10,6 +10,7 @@ target_include_directories(itch_head_tests PRIVATE ../src)
 
 target_link_libraries(itch_head_tests PRIVATE
     itch_head_library
+    utils_library
     GTest::gtest_main
 )
 
