@@ -13,8 +13,8 @@
 #pragma once
 
 namespace kestrel::io {
-    
-int open_binary_file_and_get_descriptor(const char* binary_file_path);
+
+int open_binary_file_and_get_descriptor(const char* binary_file_path="/media/coding/Quant_projects/kestrel/12302019.NASDAQ_ITCH50");
 off_t get_binary_file_size(int fd);
 char* mmap_extracted_binary_file(int fd);
 uint16_t decode_big_endian_message_length(const uint8_t* ptr);
@@ -70,7 +70,7 @@ template<typename T>
 T read_big_endian(const uint8_t* buffer, std::size_t offset) {
     static_assert(std::is_integral_v<T>, "Type must be integral");
     T value{};
-    
+
     std::memcpy(&value, buffer+offset, sizeof(T));
     if constexpr (std::endian::native == std::endian::little)
         value = byteswap(value);
@@ -110,9 +110,9 @@ constexpr std::array<bool, MAX_MSG_LEN+1> createValidLengthTable() {
     constexpr std::size_t validLengths[] = {
         12, 39, 25, 26, 28, 21, 31, 36, 23, 35, 44, 40, 19, 50, 20, 48
     };
-    
+
     for (std::size_t len : validLengths) {
-        if (len <=MAX_MSG_LEN) 
+        if (len <=MAX_MSG_LEN)
             table[len] = true;
     }
     return table;

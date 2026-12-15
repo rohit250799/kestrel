@@ -16,8 +16,8 @@ namespace kestrel::itch_head {
 
 const std::filesystem::path& ITCH_Head::get_new_valid_file_path() {
     return new_valid_file_path;
-}    
-    
+}
+
 ITCH_Head::ITCH_Head(const bool flag, uint64_t iteration_end_value)
     : bytes_flag(flag),
     parsing_end_value(iteration_end_value)
@@ -102,9 +102,10 @@ void ITCH_Head::parse_input_file() {
     std::ofstream ofs(new_valid_file_path, std::ios_base::binary);
     std::filesystem::permissions(new_valid_file_path, std::filesystem::perms::owner_write, std::filesystem::perm_options::add);
 
-    if (bytes_flag)
+    if (bytes_flag) {
         parse_input_file_by_bytes(ofs);
         return;
+    }
     parse_input_file_by_messages(ofs);
     return;
 }
