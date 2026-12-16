@@ -15,6 +15,7 @@ class ITCH_Head {
     void parse_input_file();
     bool check_new_valid_file_not_empty();
     const std::filesystem::path& get_new_valid_file_path();
+    void check_validity_of_constructor_args(const bool flag, uint64_t iteration_end_value);
     
     private:
     static inline const std::filesystem::path new_valid_file_path="/media/coding/Quant_projects/kestrel/12302019.NASDAQ_ITCH50_new_valid_itch_head.bin";
@@ -27,6 +28,7 @@ class ITCH_Head {
     off_t new_valid_ITCH_file_size;
     const uint64_t parsing_end_value;    // represents N in the CLI arg
     uint64_t successful_flag_ops_count;
+    uint32_t input_file_total_messages_count{};
     int input_file_descriptor;
     int new_valid_ITCH_file_descriptor;
     const bool bytes_flag; // represents --bytes if true, else --msgs

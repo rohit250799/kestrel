@@ -24,18 +24,8 @@ uint64_t decode_big_endian_message_timestamp(const uint8_t* ptr) {
 
 Itch_Stat_JSON::Itch_Stat_JSON() {
     fd = {kestrel::io::open_binary_file_and_get_descriptor(unfiltered_binary_file_path)};
-    assert(fd != -1);
-    try {
-        mapped_unfiltered_file = kestrel::io::mmap_extracted_binary_file(fd);
-        unfiltered_binary_file_size = kestrel::io::get_binary_file_size(fd);
-    } catch (const kestrel::io::Error_codes& e) {
-        if (int(e) == 3) {
-            close(fd);
-            std::cerr << "Cannot mmap file \n";
-            return;
-        }
-    }
-    assert(unfiltered_binary_file_size >= sizeof(stock_directory_message)); // to be fixed
+    mapped_unfiltered_file = kestrel::io::mmap_extracted_binary_file(fd);
+    unfiltered_binary_file_size = kestrel::io::get_binary_file_size(fd);
     acceptable_message_length = {12, 39, 25, 20, 26, 35, 12, 28, 21, 32, 40, 31, 36, 23, 19, 44, 19, 50, 20, 48};
     total_anomalies_count = {0};
     total_messages = {0};
@@ -49,15 +39,15 @@ Itch_Stat_JSON::Itch_Stat_JSON() {
     total_bytes = {0};
 }
 
-unsigned int Itch_Stat_JSON::get_anomalies_count() {
+uint32_t Itch_Stat_JSON::get_anomalies_count() {
     return total_anomalies_count;
 }
 
-unsigned int Itch_Stat_JSON::get_total_messages_count() {
+uint32_t Itch_Stat_JSON::get_total_messages_count() {
     return total_messages;
 }
 
-unsigned int Itch_Stat_JSON::get_operational_halt_message_type_count() {
+uint16_t Itch_Stat_JSON::get_operational_halt_message_type_count() {
     return operational_halt_message_count;
 }
 
@@ -65,7 +55,7 @@ std::array<uint16_t, 26>& Itch_Stat_JSON::get_acceptable_message_types_array() {
     return acceptable_message_types;
 }
 
-unsigned long Itch_Stat_JSON::get_total_bytes_count() {
+uint64_t Itch_Stat_JSON::get_total_bytes_count() {
     return total_bytes;
 }
 
@@ -121,11 +111,11 @@ void Itch_Stat_JSON::parse_mmap_binary_file(int fd) {
     uint64_t message_timestamp_value {0};
     auto first_timestamp = decode_big_endian_message_timestamp(get_first_timestamp().data());
     auto last_timestamp = decode_big_endian_message_timestamp(get_last_timestamp().data());
-    unsigned int total_anomalies_count = get_anomalies_count();
-    unsigned int total_messages_count = get_total_messages_count();
-    unsigned int operational_halt_message_count = get_operational_halt_message_type_count();
+    uint32_t total_anomalies_count = get_anomalies_count();
+    uint32_t total_messages_count = get_total_messages_count();
+    uint16_t operational_halt_message_count = get_operational_halt_message_type_count();
     std::array<uint16_t, 26>& acceptable_message_types_array = get_acceptable_message_types_array();
-    unsigned long total_bytes = get_total_bytes_count();
+    uint64_t total_bytes = get_total_bytes_count();
     auto first_byte_mapped_file = mapped_unfiltered_file[0];
     auto second_byte_mapped_file = mapped_unfiltered_file[1];
 

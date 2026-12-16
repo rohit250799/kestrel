@@ -4,11 +4,13 @@
 #include "kestrel/itch_head.hpp"
 #include <cerrno>
 #include <cstdint>
+#include <exception>
 #include <iostream>
 #include <cassert>
 #include <map>
 #include <string>
 #include <string_view>
+#include <system_error>
 
 int main(int argc, char* argv[]) {
     if (argc < 2) {
@@ -17,12 +19,19 @@ int main(int argc, char* argv[]) {
     }
 
     std::string command = argv[1];
+
     if (command == "itch_stat") {
-        kestrel::itch_stat_json::Itch_Stat_JSON my_itch_stat_json;
-        int fd {kestrel::io::open_binary_file_and_get_descriptor("/media/coding/Quant_projects/kestrel/12302019.NASDAQ_ITCH50")};
-        my_itch_stat_json.parse_mmap_binary_file(fd);
+        try {
+            kestrel::itch_stat_json::Itch_Stat_JSON my_itch_stat_json;
+            int fd {kestrel::io::open_binary_file_and_get_descriptor("/media/coding/Quant_projects/kestrel/12302019.NASDAQ_ITCH50")};
+            my_itch_stat_json.parse_mmap_binary_file(fd);
+        } catch(std::exception& e) {
+            std::cerr << "Error: " << e.what() << " \n";
+            return 1;
+        }
         return 0;
     }
+
     if (command == "itch_filter") {
         kestrel::itch_filter::ITCH_Filter my_itch_filter;
         my_itch_filter.parse_mmap_unfiltered_binary_file();
@@ -33,6 +42,7 @@ int main(int argc, char* argv[]) {
         std::cout << "All checks passed: only allowed types exist \n";
         return 0;
     }
+
     if (command == "itch_head") {
         std::string form_selection = argv[2];
         auto num = std::atoi(argv[3]);
@@ -41,14 +51,24 @@ int main(int argc, char* argv[]) {
 
         if (form_selection == "--msgs") {
             std::cout << "Copying messages into the new file \n";
-            kestrel::itch_head::ITCH_Head my_itch_head(false, num);
-            my_itch_head.parse_input_file();
+            try {
+                kestrel::itch_head::ITCH_Head my_itch_head(false, num);
+                my_itch_head.parse_input_file();
+            } catch (std::exception& e) {
+                std::cerr << "Error: " << e.what() << " \n";
+                return 1;
+            }
             return 0;
         }
         else if(form_selection == "--bytes") {
             std::cout << "Copying bytes into the new file \n";
-            kestrel::itch_head::ITCH_Head my_itch_head(true, num);
-            my_itch_head.parse_input_file();
+            try {
+                kestrel::itch_head::ITCH_Head my_itch_head(true, num);
+                my_itch_head.parse_input_file();
+            } catch (std::exception& e) {
+                std::cerr << "Error: " << e.what() << " \n";
+                return 1;
+            }
             return 0;
         }
         else {

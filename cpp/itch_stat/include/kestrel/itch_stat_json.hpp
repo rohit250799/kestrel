@@ -300,16 +300,14 @@ class Itch_Stat_JSON {
     public:
     Itch_Stat_JSON();
     ~Itch_Stat_JSON();
-    //char* mmap_extracted_binary_file(int fd);
-    unsigned int get_anomalies_count();
-    unsigned int get_total_messages_count();
-    unsigned int get_operational_halt_message_type_count();
+    uint32_t get_anomalies_count();
+    uint32_t get_total_messages_count();
+    uint16_t get_operational_halt_message_type_count();
     std::array<uint16_t, 26>& get_acceptable_message_types_array();
-    unsigned long get_total_bytes_count();
+    uint64_t get_total_bytes_count();
     std::array<uint8_t, 6> get_first_timestamp();
     std::array<uint8_t, 6> get_last_timestamp();
     void parse_mmap_binary_file(int fd);
-    long get_total_bytes();
     std::string convert_to_JSON(const Raw_data_for_json& raw_data) const;
 
     private:
@@ -318,13 +316,13 @@ class Itch_Stat_JSON {
     std::array<uint16_t, 26> acceptable_message_types {};
     std::array<uint8_t, 6> first_timestamp {};
     std::array<uint8_t, 6> last_timestamp {};
-    unsigned long total_bytes;
     off_t unfiltered_binary_file_size;
     char* mapped_unfiltered_file;
-    unsigned int total_anomalies_count;
-    unsigned int total_messages;
-    unsigned int operational_halt_message_count;
+    uint64_t total_bytes;
     int fd;
+    uint32_t total_messages;
+    uint32_t total_anomalies_count;
+    uint16_t operational_halt_message_count;
 };
 
 }
