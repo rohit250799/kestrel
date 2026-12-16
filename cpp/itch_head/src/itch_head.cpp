@@ -9,6 +9,7 @@
 #include <ios>
 #include <ostream>
 #include <iostream>
+#include <stdexcept>
 #include <sys/mman.h>
 #include <unistd.h>
 
@@ -24,14 +25,11 @@ ITCH_Head::ITCH_Head(const bool flag, uint64_t iteration_end_value)
 {
     input_file_path();
     input_file_descriptor = {kestrel::io::open_binary_file_and_get_descriptor("/media/coding/Quant_projects/kestrel/12302019.NASDAQ_ITCH50")};
-    assert(input_file_descriptor != -1);
-    try {
-        mapped_input_file = kestrel::io::mmap_extracted_binary_file(input_file_descriptor);
-        input_file_size = kestrel::io::get_binary_file_size(input_file_descriptor);
-    } catch(kestrel::io::Error_codes& e) {
-        close(input_file_descriptor);
-        std::cerr << "Cannot mmap file.. \n";
-    }
+    mapped_input_file = {kestrel::io::mmap_extracted_binary_file(input_file_descriptor)};
+    input_file_size = {kestrel::io::get_binary_file_size(input_file_descriptor)};
+    input_file_total_messages_count = {kestrel::io::parse_mmap_file_and_get_total_messages_count(input_file_descriptor)};
+    if (bytes_flag && parsing_end_value > input_file_size || bytes_flag && parsing_end_value < 12 || !bytes_flag && parsing_end_value > input_file_total_messages_count || !bytes_flag && parsing_end_value < 1)
+        throw std::invalid_argument("Parsing end value outside acceptable input range");
     new_valid_ITCH_file_size = 0;
     new_valid_ITCH_file_descriptor = -1;
 }
