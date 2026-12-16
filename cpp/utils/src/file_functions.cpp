@@ -4,9 +4,11 @@
 #include <cstdint>
 #include <fcntl.h>
 #include <iostream>
+#include <stdexcept>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/mman.h>
+#include <system_error>
 #include <unistd.h>
 #include "kestrel/file_functions.hpp"
 #include "kestrel/Errorcode.h"
@@ -16,22 +18,17 @@ namespace kestrel::io {
 
 int open_binary_file_and_get_descriptor(const char* binary_file_path) {
     int fd = open(binary_file_path, O_RDONLY);
-    if (fd == -1) {
-        throw kestrel::io::Error_codes::IO_Error;
-        std::cerr << "Error opening file" << errno << " \n";
-    }
+    if (fd == -1)
+        throw std::system_error(errno, std::generic_category(), "Failed to open file");
     return fd;
 }
 
 off_t get_binary_file_size(int fd) {
-    if (fd == -1) {
-        throw kestrel::io::Error_codes::IO_Error;
-        std::cerr << "Error opening file" << errno << " \n";
-    }
     struct stat sb;
-    if (fstat(fd, &sb) == -1) {
-        throw kestrel::io::Error_codes::IO_Error;
-    }
+    if (fstat(fd, &sb) == -1)
+        throw std::system_error(errno, std::generic_category(), "Error in fstat");
+    if (sb.st_size < 12)
+        throw std::runtime_error("Binary file size cannot be < size of smallest message");
     return sb.st_size;
 }
 
@@ -42,7 +39,7 @@ char* mmap_extracted_binary_file(int fd) {
     char* addr = static_cast<char*>(mmap(NULL, binary_file_size, PROT_READ, MAP_PRIVATE | MAP_NORESERVE, fd, 0));
     if (addr == MAP_FAILED) {
         close(fd);
-        throw kestrel::io::Error_codes::System_Error;
+        throw std::system_error(errno, std::generic_category(), "Failed to mmap file");
     }
     return addr;
 }
@@ -86,6 +83,33 @@ bool write_message_to_new_file(char *message_start, uint16_t message_length, std
         return false;
     }
     return true;
+}
+
+uint32_t parse_mmap_file_and_get_total_messages_count(int fd) {
+    uint16_t message_length_value {0};
+    uint64_t message_timestamp_value {0};
+    uint32_t total_messages_count {};
+    char* mapped_unfiltered_file = mmap_extracted_binary_file(fd);
+    off_t unfiltered_binary_file_size = get_binary_file_size(fd);
+    auto first_byte_mapped_file = mapped_unfiltered_file[0];
+    auto second_byte_mapped_file = mapped_unfiltered_file[1];
+
+    for (std::size_t i = 0; i < unfiltered_binary_file_size; ) {
+        size_t first_byte_mapped_file_index = i + message_length_value;
+        size_t second_byte_mapped_file_index = i + message_length_value + 1;
+        first_byte_mapped_file = mapped_unfiltered_file[first_byte_mapped_file_index];
+        second_byte_mapped_file = mapped_unfiltered_file[second_byte_mapped_file_index];
+
+        std::uint8_t temp_buffer[2] = {
+            static_cast<uint8_t>(first_byte_mapped_file),
+            static_cast<uint8_t>(second_byte_mapped_file)
+        };
+        message_length_value = decode_big_endian_message_length(temp_buffer);
+        total_messages_count += 1;
+        i = second_byte_mapped_file_index + 1;
+        continue;
+    }
+    return total_messages_count;
 }
 
 } // namespace kestrel::io
