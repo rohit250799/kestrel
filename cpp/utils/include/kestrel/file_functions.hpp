@@ -20,6 +20,7 @@ char* mmap_extracted_binary_file(int fd);
 uint16_t decode_big_endian_message_length(const uint8_t* ptr);
 void print_map(std::string_view comment, const std::map<uint64_t, uint16_t>& universe_map);
 void print_only_valid_elements_array(const std::array<uint8_t, 65536>& stock_locate_codes_array);
+uint32_t parse_mmap_file_and_get_total_messages_count(int fd);
 
 constexpr std::array<char, 8> make_padded_symbols_for_map_universe(std::string_view sv) {
     std::array<char, 8> arr{' ', ' ', ' ', ' ', ' ', ' ', ' ', ' '};
