@@ -1,3 +1,4 @@
+#include "kestrel/Errorcode.h"
 #include <cstdint>
 #include <fcntl.h>
 #include <filesystem>
@@ -10,9 +11,9 @@ class ITCH_Head {
     public:
     ITCH_Head(const bool flag, const uint64_t iteration_end_value);
     ~ITCH_Head();
-    void parse_input_file_by_messages(std::ofstream& ofs);
-    void parse_input_file_by_bytes(std::ofstream& ofs);
-    void parse_input_file();
+    kestrel::io::Error_codes parse_input_file_by_messages(std::ofstream& ofs);
+    kestrel::io::Error_codes parse_input_file_by_bytes(std::ofstream& ofs);
+    bool parse_input_file();
     bool check_new_valid_file_not_empty();
     const std::filesystem::path& get_new_valid_file_path();
     void check_validity_of_constructor_args(const bool flag, uint64_t iteration_end_value);
