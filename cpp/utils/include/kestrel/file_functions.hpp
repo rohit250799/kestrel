@@ -1,3 +1,4 @@
+#include "kestrel/Errorcode.h"
 #include <array>
 #include <bit>
 #include <cstddef>
@@ -120,5 +121,5 @@ constexpr std::array<bool, MAX_MSG_LEN+1> createValidLengthTable() {
 }
 
 bool message_is_valid_length(uint16_t msg_length_value);
-bool write_message_to_new_file(char* message_start, uint16_t message_length, std::ofstream& s);
+Error_codes write_message_to_new_file(const char* message_start, uint16_t message_length, std::ofstream& s);
 }
