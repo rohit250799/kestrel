@@ -41,12 +41,17 @@ bool ITCH_Head::check_new_valid_file_not_empty() {
     return false;
 }
 
-void ITCH_Head::parse_input_file_by_messages(std::ofstream& ofs) {
+kestrel::io::Error_codes ITCH_Head::parse_input_file_by_messages(std::ofstream& ofs) {
     uint16_t message_length_value = {0};
     auto first_byte_mapped_file = mapped_input_file[0];
     auto second_byte_mapped_file = mapped_input_file[0];
+    uint32_t message_count{};
+    size_t i = 0;
 
-    for (size_t i=0; i<parsing_end_value; ) {
+    for (size_t j=0; j<parsing_end_value; ++j) {
+        if (message_count == parsing_end_value)
+            return kestrel::io::Error_codes::None;
+
         size_t first_byte_mapped_file_index = i + message_length_value;
         size_t second_byte_mapped_file_index = i + message_length_value + 1;
         first_byte_mapped_file = mapped_input_file[first_byte_mapped_file_index];
@@ -57,22 +62,25 @@ void ITCH_Head::parse_input_file_by_messages(std::ofstream& ofs) {
             static_cast<uint8_t>(second_byte_mapped_file)
         };
         message_length_value = kestrel::io::decode_big_endian_message_length(temp_buffer);
-        kestrel::io::write_message_to_new_file(&mapped_input_file[i], message_length_value, ofs);
-        successful_flag_ops_count += 1;
-        i = second_byte_mapped_file_index + 1;
+        if (kestrel::io::write_message_to_new_file(&mapped_input_file[first_byte_mapped_file_index], 2+message_length_value, ofs) == kestrel::io::Error_codes::None) {
+            successful_flag_ops_count += 1;
+            message_count += 1;
+            i = second_byte_mapped_file_index + 1;
+            continue;
+        }
+        return kestrel::io::Error_codes::IO_Error;
     }
-    bool non_empty_file_status = check_new_valid_file_not_empty();
-    assert(non_empty_file_status && "File is empty \n");
-    return;
+    return kestrel::io::Error_codes::None;
 }
 
-void ITCH_Head::parse_input_file_by_bytes(std::ofstream& ofs) {
+kestrel::io::Error_codes ITCH_Head::parse_input_file_by_bytes(std::ofstream& ofs) {
     uint16_t message_length_value = {0};
     auto first_byte_mapped_file = mapped_input_file[0];
     auto second_byte_mapped_file = mapped_input_file[0];
     uint64_t total_bytes_parsed{};
-
-    for (size_t i=0; i<parsing_end_value; ) {
+    uint64_t expected_total_bytes_parsed{};
+    size_t i = 0;
+    for (size_t j=0; j <= parsing_end_value; ++j) {
         size_t first_byte_mapped_file_index = i + message_length_value;
         size_t second_byte_mapped_file_index = i + message_length_value + 1;
         first_byte_mapped_file = mapped_input_file[first_byte_mapped_file_index];
@@ -82,30 +90,37 @@ void ITCH_Head::parse_input_file_by_bytes(std::ofstream& ofs) {
             static_cast<uint8_t>(first_byte_mapped_file),
             static_cast<uint8_t>(second_byte_mapped_file)
         };
+
         message_length_value = kestrel::io::decode_big_endian_message_length(temp_buffer);
-        total_bytes_parsed += (message_length_value + 2);
-        if (total_bytes_parsed > parsing_end_value)
-            return;
-        kestrel::io::write_message_to_new_file(&mapped_input_file[i], message_length_value, ofs);
-        i = second_byte_mapped_file_index + 1;
+        expected_total_bytes_parsed += (message_length_value + 2);
+        if (expected_total_bytes_parsed > parsing_end_value)
+            return kestrel::io::Error_codes::None;
+        if(kestrel::io::write_message_to_new_file(&mapped_input_file[first_byte_mapped_file_index], message_length_value+2, ofs) == kestrel::io::Error_codes::None) {
+            total_bytes_parsed = expected_total_bytes_parsed;
+            i = second_byte_mapped_file_index + 1;
+            continue;
+        }
+        return kestrel::io::Error_codes::IO_Error;
     }
-    bool non_empty_file_status = check_new_valid_file_not_empty();
-    assert(non_empty_file_status && "File is empty \n");
-    return;
+    return kestrel::io::Error_codes::None;
 }
 
-void ITCH_Head::parse_input_file() {
+bool ITCH_Head::parse_input_file() {
     const std::filesystem::path input_file_path = "/media/coding/Quant_projects/kestrel/12302019.NASDAQ_ITCH50.bin";
     std::ifstream ifs(input_file_path, std::ios_base::binary);
     std::ofstream ofs(new_valid_file_path, std::ios_base::binary);
     std::filesystem::permissions(new_valid_file_path, std::filesystem::perms::owner_write, std::filesystem::perm_options::add);
-
+    io::Error_codes parsing_file_result {kestrel::io::Error_codes::None};
     if (bytes_flag) {
-        parse_input_file_by_bytes(ofs);
-        return;
+        parsing_file_result = parse_input_file_by_bytes(ofs);
+        if (parsing_file_result == kestrel::io::Error_codes::None)
+            return true;
+        return false;
     }
-    parse_input_file_by_messages(ofs);
-    return;
+    parsing_file_result = parse_input_file_by_messages(ofs);
+    if (parsing_file_result == kestrel::io::Error_codes::None)
+        return true;
+    return false;
 }
 
 ITCH_Head::~ITCH_Head() {
