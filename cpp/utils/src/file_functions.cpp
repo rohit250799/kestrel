@@ -69,47 +69,44 @@ bool message_is_valid_length(uint16_t msg_length_value) {
     return msg_length_value <= MAX_MSG_LEN && validTable[msg_length_value];
 }
 
-bool write_message_to_new_file(char *message_start, uint16_t message_length, std::ofstream &ofs) {
-    if (!ofs){
-        std::cerr << errno;
-        throw kestrel::io::Error_codes::IO_Error;
-        return false;
-    }
+Error_codes write_message_to_new_file(const char *message_start, uint16_t message_length, std::ofstream &ofs) {
+    if (!ofs)
+        throw std::system_error(errno, std::generic_category(), "Problem with output stream");
     ofs.write(message_start, message_length);
-
-    if (!ofs) {
-        std::cerr << "Stream error during write: " << std::strerror(errno) << " \n";
-        throw kestrel::io::Error_codes::IO_Error;
-        return false;
-    }
-    return true;
+    if (!ofs)
+        return kestrel::io::Error_codes::IO_Error;
+    return kestrel::io::Error_codes::None;
 }
 
 uint32_t parse_mmap_file_and_get_total_messages_count(int fd) {
-    uint16_t message_length_value {0};
-    uint64_t message_timestamp_value {0};
-    uint32_t total_messages_count {};
-    char* mapped_unfiltered_file = mmap_extracted_binary_file(fd);
-    off_t unfiltered_binary_file_size = get_binary_file_size(fd);
-    auto first_byte_mapped_file = mapped_unfiltered_file[0];
-    auto second_byte_mapped_file = mapped_unfiltered_file[1];
+    off_t file_size = get_binary_file_size(fd);
+    if (file_size <= 0)
+        return 0;
+    char* mapped_file = mmap_extracted_binary_file(fd);
+    uint32_t total_messages_count = 0;
+    std::size_t offset = 0;
+    const auto total_bytes = static_cast<std::size_t>(file_size);
 
-    for (std::size_t i = 0; i < unfiltered_binary_file_size; ) {
-        size_t first_byte_mapped_file_index = i + message_length_value;
-        size_t second_byte_mapped_file_index = i + message_length_value + 1;
-        first_byte_mapped_file = mapped_unfiltered_file[first_byte_mapped_file_index];
-        second_byte_mapped_file = mapped_unfiltered_file[second_byte_mapped_file_index];
-
-        std::uint8_t temp_buffer[2] = {
-            static_cast<uint8_t>(first_byte_mapped_file),
-            static_cast<uint8_t>(second_byte_mapped_file)
+    while (offset + 2 <= total_bytes) {
+        std::uint8_t length_bytes[2] = {
+            static_cast<std::uint8_t>(mapped_file[offset]),
+            static_cast<std::uint8_t>(mapped_file[offset + 1])
         };
-        message_length_value = decode_big_endian_message_length(temp_buffer);
+
+        uint16_t payload_length = decode_big_endian_message_length(length_bytes);
+
+        if (offset + 2 + payload_length > total_bytes)
+            break;
         total_messages_count += 1;
-        i = second_byte_mapped_file_index + 1;
-        continue;
+        offset += 2 + payload_length; // Advance past the 2-byte header + payload
     }
+
+    if (munmap(mapped_file, total_bytes) != 0) {
+        std::cerr<< "Munmap failed \n";
+    }
+
     return total_messages_count;
 }
+
 
 } // namespace kestrel::io
