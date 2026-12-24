@@ -36,6 +36,7 @@ To build and run the tests with GoogleTest, use the following commands from the 
 - cmake -S . -B build
 - cmake --build build
 - cd build && ctest
+- ctest --rerun-failed --output-on-failure
 
 ![Running tests from GoogleTest](screenshots/run_unit_tests_with_google_test.png)
 
