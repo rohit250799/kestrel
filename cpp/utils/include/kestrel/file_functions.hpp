@@ -1,3 +1,6 @@
+#ifndef KESTREL_UTILS_FILE_FUNCTIONS_H_
+#define KESTREL_UTILS_FILE_FUNCTIONS_H_
+
 #include "kestrel/Errorcode.h"
 #include <array>
 #include <bit>
@@ -15,13 +18,14 @@
 
 namespace kestrel::io {
 
-int open_binary_file_and_get_descriptor(const char* binary_file_path="/media/coding/Quant_projects/kestrel/12302019.NASDAQ_ITCH50");
-off_t get_binary_file_size(int fd);
-char* mmap_extracted_binary_file(int fd);
 uint16_t decode_big_endian_message_length(const uint8_t* ptr);
 void print_map(std::string_view comment, const std::map<uint64_t, uint16_t>& universe_map);
 void print_only_valid_elements_array(const std::array<uint8_t, 65536>& stock_locate_codes_array);
-uint32_t parse_mmap_file_and_get_total_messages_count(int fd);
+uint32_t parse_input_file_and_get_total_messages_count();
+uint16_t get_little_endian_stock_locate_value(const uint8_t* ptr);
+std::uint64_t decode_stock_value(const uint8_t* ptr);
+int open_binary_file_and_get_descriptor(const char* binary_file_path) noexcept;
+size_t get_binary_file_size(int fd);
 
 constexpr std::array<char, 8> make_padded_symbols_for_map_universe(std::string_view sv) {
     std::array<char, 8> arr{' ', ' ', ' ', ' ', ' ', ' ', ' ', ' '};
@@ -122,4 +126,7 @@ constexpr std::array<bool, MAX_MSG_LEN+1> createValidLengthTable() {
 
 bool message_is_valid_length(uint16_t msg_length_value);
 Error_codes write_message_to_new_file(const char* message_start, uint16_t message_length, std::ofstream& s);
-}
+
+} //kestrel::io
+
+#endif
