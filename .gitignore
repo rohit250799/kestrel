@@ -62,3 +62,6 @@ deps.dot.itch_filter_library
 deps.dot.itch_filter_library.dependers
 deps.dot.itch_stat_library.dependers
 deps.dot.kestrel
+
+# testing results directories
+Testing/
