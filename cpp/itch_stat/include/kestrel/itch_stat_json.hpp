@@ -1,3 +1,4 @@
+#include <cstddef>
 #include <cstdint>
 #include <array>
 #include <string>
@@ -5,6 +6,7 @@
 #include <unordered_set>
 #include <variant>
 #include "message_type_enums.h"
+#include "kestrel/memory_mapped_region.hpp"
 
 namespace kestrel::itch_stat_json {
 
@@ -294,7 +296,6 @@ struct binary_file_message {
     message_record_type record_type;
 };
 
-int open_binary_file_and_get_descriptor(const char* binary_file_path);
 
 class Itch_Stat_JSON {
     public:
@@ -307,17 +308,19 @@ class Itch_Stat_JSON {
     uint64_t get_total_bytes_count();
     std::array<uint8_t, 6> get_first_timestamp();
     std::array<uint8_t, 6> get_last_timestamp();
-    void parse_mmap_binary_file(int fd);
+    void parse_mmap_binary_file();
     std::string convert_to_JSON(const Raw_data_for_json& raw_data) const;
 
     private:
+    kestrel::io::MemoryMappedRegion region_{};
+    const std::byte* mapped_memory_region_end_;
     std::unordered_map<char, unsigned int> count_per_messge_type;
     std::unordered_set<int> acceptable_message_length;
     std::array<uint16_t, 26> acceptable_message_types {};
     std::array<uint8_t, 6> first_timestamp {};
     std::array<uint8_t, 6> last_timestamp {};
-    off_t unfiltered_binary_file_size;
-    char* mapped_unfiltered_file;
+    const std::byte* mapped_memory_region_;
+    std::size_t unfiltered_binary_file_size_;
     uint64_t total_bytes;
     int fd;
     uint32_t total_messages;
