@@ -205,9 +205,7 @@ void Itch_Stat_JSON::parse_mmap_binary_file() {
 }
 
 Itch_Stat_JSON::~Itch_Stat_JSON() {
-    // int unmapping_result {munmap(mapped_unfiltered_file, unfiltered_binary_file_size)};
-    // assert(unmapping_result == 0 && "Memory unmap not succcesful.. \n");
-    // close(fd);
+
 }
 
 }
